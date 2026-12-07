@@ -498,12 +498,16 @@ def save_geometry(
     """
 
     instance_model_name = instance._meta.model.__name__
+    InstanceGeometry = apps.get_model(app_label=app_label, model_name=f"{instance_model_name}Geometry")
 
     if not geometry_data:
-        logger.warning(f"No {instance_model_name} geometry to save")
-        return {}
+        # If there are existing visible geometries, treat empty geometry_data as an empty collection
+        if InstanceGeometry.objects.filter(**{instance_fk_field_name: instance}, visible=True).exists():
+            geometry = {"type": "FeatureCollection", "features": []}
+        else:
+            logger.warning(f"No {instance_model_name} geometry to save")
+            return {}
 
-    InstanceGeometry = apps.get_model(app_label=app_label, model_name=f"{instance_model_name}Geometry")
     InstanceGeometrySaveSerializer = getattr(
         sys.modules[f"boranga.components.{component}.serializers"],
         f"{instance_model_name}GeometrySaveSerializer",
