@@ -2368,6 +2368,7 @@ export default {
             this.vectorLayerDefinitions().forEach((def) => {
                 sortedFeatures[def.name] = [];
             });
+            this.editableRevision;
             this.featureCount;
 
             for (let source in this.layerSources) {
