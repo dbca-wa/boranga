@@ -5353,6 +5353,7 @@ export default {
                 properties[context.identifier_name] ||
                 label;
             featureProperties['id'] ??= this.newFeatureId;
+            featureProperties['geometry_id'] ??= properties.geometry_id || context.geometry_id || null;
             featureProperties['model'] ??= context;
             featureProperties['geometry_source'] ??=
                 properties.geometry_source === null ? null : 'New';
