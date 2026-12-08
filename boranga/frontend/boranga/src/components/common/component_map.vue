@@ -4970,14 +4970,43 @@ export default {
                 console.log('Removing feature from layer');
 
                 const layersWithFeatures = vm.getLayersWithFeatures();
-                layersWithFeatures.map((layer) => {
-                    const source = layer.getSource();
-                    features.map((feature) => {
+
+                features.forEach((feature) => {
+                    let removed = false;
+                    const geomId = feature.get('geometry_id');
+
+                    for (const layer of layersWithFeatures) {
+                        const source = layer.getSource();
+
+                        // 1. Primary: Direct OpenLayers object lookup (saved or unsaved)
                         if (source.hasFeature(feature)) {
                             vm.deletedFeaturesProperty(feature);
                             source.removeFeature(feature);
+                            removed = true;
+                            break; // Found and removed, no need to check other layers
                         }
-                    });
+
+                        // 2. Fallback: Database geometry_id lookup
+                        if (geomId) {
+                            const sourceFeature = source
+                                .getFeatures()
+                                .find((f) => f.get('geometry_id') === geomId);
+
+                            if (sourceFeature) {
+                                vm.deletedFeaturesProperty(sourceFeature);
+                                source.removeFeature(sourceFeature);
+                                removed = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    // Only warns if the feature genuinely could not be found anywhere on the map
+                    if (!removed) {
+                        console.warn(
+                            `Feature (id: ${feature.get('id')}, geometry_id: ${geomId}) was not found in any layer.`
+                        );
+                    }
                 });
 
                 // A list of selected features ol uids
