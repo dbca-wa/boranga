@@ -5206,6 +5206,7 @@ export default {
                     layerName: toSource,
                 },
             });
+            this.editableRevision++;
         },
         /**
          * Adds a geometry object to a layer source
