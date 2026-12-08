@@ -1976,6 +1976,7 @@ export default {
     emits: [
         'validate-feature',
         'refreshFromResponse',
+        'features-discarded',
         'features-loaded',
         'toggle-show-hide',
         'crs-select-search',
